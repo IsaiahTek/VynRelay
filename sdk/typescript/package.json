@@ -1,6 +1,6 @@
 {
   "name": "@vynelix/vynrelay-sdk",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Universal VynRelay client for Web and Node.js. Resilient messaging with automatic WebSocket to SSE fallback.",
   "keywords": ["vynrelay", "sdk", "websocket", "sse", "realtime", "messaging", "resilient", "fallback"],
   "author": "Vynelix",
