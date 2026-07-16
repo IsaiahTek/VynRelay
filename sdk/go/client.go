@@ -89,6 +89,9 @@ func (c *Client) Connect() error {
 		log.Printf("VynRelay: Auth error: %v", err)
 	}
 
+	// Give the server time to process OpAuth and set isAuthenticated = true before we send OpSub
+	time.Sleep(100 * time.Millisecond)
+
 	if c.options.AutoSync {
 		c.syncState()
 	}
@@ -260,8 +263,15 @@ func (c *Client) notifySubscribers(topic string, payload interface{}) {
 
 func (c *Client) Subscribe(topic string, cb SubscriptionCallback) {
 	c.mu.Lock()
+	isNew := false
 	if _, exists := c.subscriptions[topic]; !exists {
 		c.subscriptions[topic] = make(map[uintptr]SubscriptionCallback)
+		isNew = true
+	}
+	c.subscriptions[topic][uintptr(len(c.subscriptions[topic]))] = cb
+	c.mu.Unlock()
+
+	if isNew {
 		c.sendPacket(Packet{
 			ID:        c.generateID(),
 			Op:        OpSub,
@@ -269,10 +279,6 @@ func (c *Client) Subscribe(topic string, cb SubscriptionCallback) {
 			Timestamp: time.Now().UnixMilli(),
 		})
 	}
-	// For simplicity in Go, we just store it by a generic ID or just keep an array.
-	// We'll just use length as key for now. 
-	c.subscriptions[topic][uintptr(len(c.subscriptions[topic]))] = cb
-	c.mu.Unlock()
 }
 
 func (c *Client) Publish(topic string, payload interface{}, ack bool) {
