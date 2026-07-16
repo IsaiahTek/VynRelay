@@ -42,6 +42,23 @@ export class VynClient {
     return this._isConnected;
   }
 
+  // Simple event listeners for connection state
+  private connectionListeners: Set<(isConnected: boolean) => void> = new Set();
+
+  public onConnectionChange(listener: (isConnected: boolean) => void) {
+    this.connectionListeners.add(listener);
+    return () => {
+      this.connectionListeners.delete(listener);
+    };
+  }
+
+  private setConnectionState(isConnected: boolean) {
+    if (this._isConnected !== isConnected) {
+      this._isConnected = isConnected;
+      this.connectionListeners.forEach(listener => listener(isConnected));
+    }
+  }
+
   public get transport(): 'ws' | 'sse' {
     return this._transport;
   }
@@ -82,6 +99,7 @@ export class VynClient {
             }
         } catch (e) {}
     }
+    this.setConnectionState(false);
 
     let url = this.options.url;
     if (this.options.username) {
@@ -109,7 +127,7 @@ export class VynClient {
 
     this.ws.onopen = async () => {
       console.log('VynRelay: Connected (WS)');
-      this._isConnected = true;
+      this.setConnectionState(true);
       this._transport = 'ws';
       this.reconnectAttempts = 0;
       
@@ -123,7 +141,7 @@ export class VynClient {
     };
 
     this.ws.onclose = () => {
-      this._isConnected = false;
+      this.setConnectionState(false);
       if (!this.isIntentionallyClosed) {
         console.log('VynRelay: Disconnected (WS)');
         if (this.options.autoReconnect) {
@@ -133,7 +151,7 @@ export class VynClient {
     };
 
     this.ws.onerror = (err: any) => {
-      this._isConnected = false;
+      this.setConnectionState(false);
       console.error('VynRelay: WebSocket Error', err);
       // Many browsers fire onclose after onerror, but some don't or in different order.
       // Reconnect if autoReconnect is true and not already reconnecting.
@@ -169,7 +187,7 @@ export class VynClient {
 
     this.eventSource.onopen = async () => {
         console.log('VynRelay: Connected (SSE)');
-        this._isConnected = true;
+        this.setConnectionState(true);
         this.reconnectAttempts = 0;
         
         await this.authenticate();
@@ -182,7 +200,7 @@ export class VynClient {
     };
 
     this.eventSource.onerror = (err: any) => {
-        this._isConnected = false;
+        this.setConnectionState(false);
         console.error('VynRelay: SSE Error', err);
         if (this.options.autoReconnect) {
             this.reconnect();

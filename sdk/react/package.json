@@ -1,6 +1,6 @@
 {
   "name": "@vynelix/vynrelay-react",
-  "version": "1.0.1",
+  "version": "1.2.0",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -15,7 +15,15 @@
     "access": "public"
   },
   "description": "React hooks and providers for VynRelay. Seamlessly integrate real-time subscriptions and publishing into your React components.",
-  "keywords": ["react", "vynrelay", "hooks", "realtime", "messaging", "websocket", "sse"],
+  "keywords": [
+    "react",
+    "vynrelay",
+    "hooks",
+    "realtime",
+    "messaging",
+    "websocket",
+    "sse"
+  ],
   "author": "Vynelix",
   "files": [
     "dist",

@@ -55,4 +55,5 @@ export const useVynClient = () => {
 };
 
 export * from './useVynSubscription.js';
+export * from './useVynConnection.js';
 export * from '@vynelix/vynrelay-sdk';

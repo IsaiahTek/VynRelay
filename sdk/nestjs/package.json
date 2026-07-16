@@ -1,8 +1,16 @@
 {
   "name": "@vynelix/vynrelay-nestjs",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "NestJS integration for VynRelay. Add real-time messaging decorators and shared-port support to any NestJS app.",
-  "keywords": ["nestjs", "vynrelay", "realtime", "messaging", "websocket", "sse", "decorators"],
+  "keywords": [
+    "nestjs",
+    "vynrelay",
+    "realtime",
+    "messaging",
+    "websocket",
+    "sse",
+    "decorators"
+  ],
   "author": "Vynelix",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

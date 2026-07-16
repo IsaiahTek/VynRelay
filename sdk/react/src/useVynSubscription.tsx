@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useVynClient } from './index.js'; // Assume compiled extension or setup handles this
+import { useVynConnection } from './useVynConnection.js';
 
 /**
  * useVynSubscription — A hook to subscribe to a VynRelay topic within a component.
@@ -16,6 +17,7 @@ export function useVynSubscription<T = any>(
   callback?: (data: T) => void
 ) {
   const client = useVynClient();
+  const isConnected = useVynConnection();
   const [lastData, setLastData] = useState<T | null>(null);
   
   // Use a stable ref for the callback to avoid re-subscribing when callback changes
@@ -30,8 +32,8 @@ export function useVynSubscription<T = any>(
   }, []);
 
   useEffect(() => {
-    // If no topic is provided (e.g. conditional subscription), do nothing
-    if (!topic) return;
+    // If no topic is provided (e.g. conditional subscription) or not connected, do nothing
+    if (!topic || !isConnected) return;
 
     // Subscribe
     client.subscribe(topic, handleMessage);
@@ -40,7 +42,7 @@ export function useVynSubscription<T = any>(
     return () => {
       client.unsubscribe(topic, handleMessage);
     };
-  }, [client, topic, handleMessage]);
+  }, [client, topic, handleMessage, isConnected]);
 
   return lastData;
 }
