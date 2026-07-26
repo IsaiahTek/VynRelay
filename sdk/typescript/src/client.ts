@@ -33,6 +33,7 @@ export class VynClient {
   private clientId?: string;
   private _transport: 'ws' | 'sse' = 'ws';
   private eventSource: any = null;
+  private authPacketId?: string;
   
   // State tracking for offline sync
   private lastMessageIdPerTopic: Map<string, string> = new Map();
@@ -127,13 +128,10 @@ export class VynClient {
 
     this.ws.onopen = async () => {
       console.log('VynRelay: Connected (WS)');
-      this.setConnectionState(true);
       this._transport = 'ws';
       this.reconnectAttempts = 0;
       
       await this.authenticate();
-      if (this.options.autoSync) this.syncState();
-      this.flushQueue();
     };
 
     this.ws.onmessage = (event: any) => {
@@ -187,12 +185,10 @@ export class VynClient {
 
     this.eventSource.onopen = async () => {
         console.log('VynRelay: Connected (SSE)');
-        this.setConnectionState(true);
+        this._transport = 'sse';
         this.reconnectAttempts = 0;
         
         await this.authenticate();
-        if (this.options.autoSync) this.syncState();
-        this.flushQueue();
     };
 
     this.eventSource.onmessage = (event: any) => {
@@ -262,12 +258,37 @@ export class VynClient {
     }
 
     if (freshToken) {
-      this.sendPacket({
-        id: this.generateId(),
+      this.authPacketId = this.generateId();
+      const packet: Packet = {
+        id: this.authPacketId,
         op: 'AUTH',
         payload: { token: freshToken },
         timestamp: Date.now()
-      });
+      };
+      
+      if (this._transport === 'ws' && this.ws) {
+        this.ws.send(JSON.stringify(packet));
+      } else {
+        let baseUrl = this.options.url.replace(/^ws/, 'http');
+        if (baseUrl.endsWith('/vynrelay')) {
+          baseUrl = baseUrl.replace(/\/vynrelay$/, '');
+        }
+        const packetUrl = `${baseUrl}/vynrelay/packet`;
+        try {
+          await fetch(packetUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ clientId: this.clientId, packet }),
+          });
+        } catch (err) {
+          console.error('VynRelay: Failed to send auth packet via HTTP', err);
+        }
+      }
+    } else {
+      console.log('VynRelay: No token retrieved. Connecting in unauthenticated mode.');
+      this.setConnectionState(true);
+      if (this.options.autoSync) this.syncState();
+      this.flushQueue();
     }
   }
 
@@ -299,6 +320,12 @@ export class VynClient {
           break;
         case 'ACK':
           // Server-level ACK (e.g. confirming AUTH or an ack:true publish from client)
+          if (packet.id === this.authPacketId) {
+            console.log('VynRelay: Authenticated successfully');
+            this.setConnectionState(true);
+            if (this.options.autoSync) this.syncState();
+            this.flushQueue();
+          }
           break;
         case 'ERROR':
           const err = packet.payload as { code?: number; message?: string };
