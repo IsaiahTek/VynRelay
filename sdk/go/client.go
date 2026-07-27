@@ -98,7 +98,26 @@ func (c *Client) Connect() error {
 	c.flushQueue()
 
 	go c.readPump()
+	go c.pingRoutine(conn)
 	return nil
+}
+
+func (c *Client) pingRoutine(conn *websocket.Conn) {
+	ticker := time.NewTicker(30 * time.Second)
+	defer ticker.Stop()
+	for {
+		<-ticker.C
+		c.mu.Lock()
+		if !c.isConnected || c.conn != conn {
+			c.mu.Unlock()
+			return
+		}
+		err := c.conn.WriteMessage(websocket.PingMessage, nil)
+		c.mu.Unlock()
+		if err != nil {
+			return
+		}
+	}
 }
 
 func (c *Client) readPump() {
