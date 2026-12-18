@@ -1,7 +1,7 @@
 {
   "files": [],
   "references": [
-    { "path": "server" },
+    { "path": "server/typescript" },
     { "path": "sdk/typescript" },
     { "path": "sdk/react" },
     { "path": "sdk/vue" },

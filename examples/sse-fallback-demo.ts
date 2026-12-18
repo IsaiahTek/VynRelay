@@ -1,5 +1,5 @@
 import { VynClient } from '../sdk/typescript/src/client.js';
-import { VynServer } from '../server/src/core/engine.js';
+import { VynServer } from '../server/typescript/src/core/engine.js';
 import { WebSocket } from 'ws';
 
 // In a real Node app, you'd use: import EventSource from 'eventsource';

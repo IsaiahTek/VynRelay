@@ -16,7 +16,7 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "paths": {
-      "@vynelix/vynrelay-server": ["../../server/dist/index.d.ts"],
+      "@vynelix/vynrelay-server": ["../../server/typescript/dist/index.d.ts"],
       "@vynelix/vynrelay-sdk": ["../typescript/dist/client.d.ts"]
     }
   },

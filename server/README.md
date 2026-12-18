@@ -1,67 +1,28 @@
-# @vynelix/vynrelay-server
+# VynRelay Servers
 
-The core engine of VynRelay. A high-performance, resilient real-time messaging server with built-in WebSocket and SSE support.
+VynRelay supports multiple server implementations sharing a single canonical protocol and behavior specification.
 
-## Features
+- **[Canonical Server Specification (`SPEC.md`)](./SPEC.md)** — Language-agnostic pseudocode definition covering packets, WebSocket/SSE transport routing, auth/ACL hooks, topic wildcard matching, at-least-once ACK retries, persistence schema, environment variables, and the 18-case conformance test matrix.
 
-- **Protocol Agnostic**: Seamlessly handles WebSockets and SSE on the same routes.
-- **Resilient Delivery**: Supports message persistence and delivery acknowledgments.
-- **ACL Engine**: Flexible hooks for per-topic read/write permissions.
-- **Topic Wildcards**: Efficiently manage thousands of topics with pattern matching.
-- **Hard Hijack Interception**: Patented logic to intercept traffic on shared ports before it reaches underlying frameworks like Express.
+## Implementations
 
-## Installation
+| Language | Path | Package / Crate | Status | Transports | Persistence | Embedding Mode |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **TypeScript / Node.js** | [`./typescript`](./typescript) | `@vynelix/vynrelay-server` | Stable | WS + SSE | Memory, Redis | Shared Port (`attach`) & Dedicated Port |
+| **Rust** | [`./rust`](./rust) | `vynrelay-server` | v1.0 | WS + SSE | Memory, Redis | Shared Port (`Axum` `router()`) & Dedicated Port |
 
-```bash
-npm install @vynelix/vynrelay-server
-```
+## Quick Links
 
-## Standalone Usage
+- [TypeScript Server Guide](./typescript/README.md)
+- [Rust Server Guide](./rust/README.md)
+- [Protocol & Pseudocode Specification](./SPEC.md)
 
-```typescript
-import { VynServer } from '@vynelix/vynrelay-server';
+## Adding a New Server Language
 
-const server = new VynServer({
-  port: 3000,
-  upgradeHandler: async (req) => {
-    return { id: 'admin' };
-  },
-  aclHandler: async (user, topic, action) => {
-    return true;
-  }
-});
-```
+To add a server in another language (e.g., Go, Python, Java, C#):
 
-## Advanced Configuration
-
-### Persistence
-
-VynRelay supports pluggable persistence adapters. By default, it uses an in-memory store.
-
-```typescript
-import { VynServer, RedisPersistence } from '@vynelix/vynrelay-server';
-
-const server = new VynServer({
-  port: 3000,
-  persistence: new RedisPersistence({
-    host: 'localhost',
-    port: 6379
-  })
-});
-```
-
-### Topic Configuration
-
-Control the behavior of individual topics:
-
-```typescript
-server.setTopicConfig('orders.*', {
-  persistence: true,
-  ackRequired: true,
-  maxDeliveryAttempts: 5
-});
-```
-
-## License
-
-MIT © [Vynelix](https://vynelix.com)
+1. Create a directory at `server/<language>/`.
+2. Implement every data structure, route, algorithm, Redis key format, and environment variable defined in [`./SPEC.md`](./SPEC.md).
+3. Add a conformance test suite covering all 18 scenarios in `SPEC.md` Section 7.
+4. Provide a multi-stage `Dockerfile` and `README.md` matching the existing server packages.
+5. Add an entry to the table above and update the root [`README.md`](../README.md).

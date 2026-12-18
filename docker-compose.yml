@@ -3,9 +3,23 @@ version: '3.8'
 services:
   vynrelay:
     build: 
-      context: ./server
+      context: ./server/typescript
     ports:
       - "3000:3000"
+    environment:
+      - PORT=3000
+      - PERSISTENCE=redis
+      - REDIS_URL=redis://redis:6379
+      - AUTH_TOKEN=secret_token
+    depends_on:
+      - redis
+
+  vynrelay-rust:
+    profiles: ["rust"]
+    build:
+      context: ./server/rust
+    ports:
+      - "3001:3000"
     environment:
       - PORT=3000
       - PERSISTENCE=redis

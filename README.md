@@ -15,10 +15,13 @@ VynRelay is a production-grade real-time messaging ecosystem designed for high a
 
 | Package | Purpose | Version |
 | :--- | :--- | :--- |
-| [`@vynelix/vynrelay-server`](./server) | Core Engine & Standalone Server | `1.0.0` |
-| [`@vynelix/vynrelay-sdk`](./sdk/typescript) | TypeScript Client (Web & Node) | `1.0.0` |
-| [`@vynelix/vynrelay-nestjs`](./sdk/nestjs) | NestJS Module & Decorators | `1.0.0` |
-| [`vynelix_relay_flutter`](./sdk/flutter) | Flutter Client (Mobile & Desktop) | `1.0.0` |
+| [`server/SPEC.md`](./server/SPEC.md) | Multi-Language Server Protocol & Pseudocode Specification | `1.0` |
+| [`@vynelix/vynrelay-server`](./server/typescript) | TypeScript/Node.js Core Engine & Standalone Server | `1.0.2` |
+| [`vynrelay-server`](./server/rust) | Rust Core Engine (Axum Shared-Port Library & Standalone Server) | `1.0.0` |
+| [`@vynelix/vynrelay-sdk`](./sdk/typescript) | TypeScript Client (Web & Node) | `1.3.0` |
+| [`@vynelix/vynrelay-nestjs`](./sdk/nestjs) | NestJS Module & Decorators | `1.1.0` |
+| [`vynelix_relay_flutter`](./sdk/flutter) | Flutter Client (Mobile & Desktop) | `1.0.2` |
+| [`vynrelay-sdk-go`](./sdk/go) | Go Client SDK | — |
 
 ## Quick Start (NestJS + Web)
 
@@ -58,7 +61,10 @@ client.subscribe('public.chat', (msg) => console.log(msg));
 
 ## Documentation
 
-- [Server Configuration](./server/README.md)
+- [Server Overview](./server/README.md)
+- [Server Protocol & Pseudocode Spec](./server/SPEC.md)
+- [TypeScript Server Guide](./server/typescript/README.md)
+- [Rust Server Guide](./server/rust/README.md)
 - [TypeScript SDK Guide](./sdk/typescript/README.md)
 - [NestJS Integration](./sdk/nestjs/README.md)
 - [Flutter SDK Guide](./sdk/flutter/README.md)

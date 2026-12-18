@@ -1,0 +1,36 @@
+[package]
+name = "vynrelay-server"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+description = "High-performance Rust implementation of the VynRelay real-time messaging server (WebSocket + SSE, Shared & Dedicated Port)."
+
+[lib]
+name = "vynrelay_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "vynrelay-server"
+path = "src/main.rs"
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+axum = { version = "0.8", features = ["ws"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = ["cors"] }
+http = "1"
+bytes = "1"
+futures-util = "0.3"
+tokio-stream = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+redis = { version = "0.27", features = ["tokio-comp", "aio"] }
+nanoid = "0.4"
+dotenvy = "0.15"
+async-trait = "0.1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[dev-dependencies]
+tokio-tungstenite = "0.26"
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }

@@ -10,7 +10,7 @@
     "test": "npm test --workspaces --if-present"
   },
   "workspaces": [
-    "server",
+    "server/typescript",
     "sdk/*",
     "examples",
     "examples/*",
